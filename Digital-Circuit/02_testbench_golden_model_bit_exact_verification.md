@@ -180,23 +180,70 @@ $$
 
 因此第一筆有效資料在 Clock 3 輸出，最後一筆在 Clock 2050 輸出，總共 2048 個有效 Clock。
 
+
 ### 5.2 建立預期資料（Golden Model）
 
-定義 $k$ 為從 0 開始的 Clock Index，$P=20480$ 為每個 PRI 的 Clock 數，$D=2048$ 為 BRAM Depth。
+定義以下參數：
 
-$$
-j[k]=\operatorname{mod}(k-L,P)
-$$
+- $k$：從 0 開始的 Clock Index。
+- $P$：每個 PRI 的 Clock 數，本系統為 20480。
+- $D$：BRAM Depth，本系統為 2048。
+- $L$：Pipeline Latency，本系統為 3 Clocks。
 
-$$
-\mathbf{b}_{\mathrm{ref}}[k]=
-\begin{cases}
-\mathbf{m}[j[k]], & k\ge L,\quad 0\le j[k]<D \\
-\mathbf{0}, & \text{otherwise}
-\end{cases}
-$$
+考慮 Pipeline Latency 後，計算對應的 BRAM Word Index：
 
-其中 $\mathbf{m}[j]$ 是 BRAM 的第 $j$ 個 Word，包含 8 個 uint32 元素；每個 uint32 儲存一組 I/Q。
+```math
+j[k] = (k-L) \bmod P
+```
+
+接著依照目前的 Clock Index，判斷是否處於有效資料輸出期間。
+
+**情況一：有效資料輸出期間**
+
+當滿足以下條件：
+
+```math
+k \geq L,\quad 0 \leq j[k] < D
+```
+
+預期輸出為：
+
+```math
+\mathbf{b}_{ref}[k] = \mathbf{m}[j[k]]
+```
+
+**情況二：初始化或閒置期間**
+
+當上述條件不成立時，預期輸出為：
+
+```math
+\mathbf{b}_{ref}[k] = \mathbf{0}
+```
+
+其中：
+
+- $\mathbf{b}_{ref}[k]$：第 $k$ 個 Clock 的預期輸出資料。
+- $\mathbf{m}[j]$：BRAM 中第 $j$ 個 Word。
+- 每個 Word 包含 8 個 uint32 元素，共 256 bits。
+- 每個 uint32 元素儲存一組 16-bit I 與 16-bit Q 資料。
+
+對應的 MATLAB 程式如下：
+
+```matlab
+k_delay = mod(clk-LATENCY,N_PRI);
+
+active = (clk >= LATENCY) & ...
+         (k_delay < N_BRAM);
+
+bus_expected = zeros(8,N_CLK,'uint32');
+
+bus_expected(:,active) = ...
+    mem_ref(:,k_delay(active)+1);
+```
+
+此方法直接根據設計規格建立預期輸出，而不需要重新模擬
+BRAM 與 Register 的內部行為，因此可以作為功能驗證的
+Golden Model。
 
 ### 5.3 預期 I/Q 拆解
 
