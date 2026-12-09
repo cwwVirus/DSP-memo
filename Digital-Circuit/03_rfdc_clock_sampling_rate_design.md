@@ -70,9 +70,7 @@ T_{PL}=\frac{1}{204.8\times10^6}=4.8828125\ \mathrm{ns}
 
 ## 3. TX / RX 完整速率架構圖
 
-
-![TX RX Clock Rate and Sampling Rate Design](assets/ZCU216 TX_RX 取樣率與時脈關係圖.png)
-
+![TX RX Clock Rate and Sampling Rate Design](<assets/ZCU216 TX_RX 取樣率與時脈關係圖.png>)
 
 圖 1. 依照本次手寫筆記重製的 TX/RX 速率關係圖。箭頭表示資料流方向；各速率附上明確的 cycles/s、complex samples/s 或 real samples/s 單位。兩端 PL 時脈頻率相同，但不代表實際硬體一定共用同一 Clock Domain。
 
