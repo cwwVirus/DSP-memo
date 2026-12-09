@@ -74,6 +74,16 @@ T_{PL}=\frac{1}{204.8\times10^6}=4.8828125\ \mathrm{ns}
 
 圖 1. 依照本次手寫筆記重製的 TX/RX 速率關係圖。箭頭表示資料流方向；各速率附上明確的 cycles/s、complex samples/s 或 real samples/s 單位。兩端 PL 時脈頻率相同，但不代表實際硬體一定共用同一 Clock Domain。
 
+
+![TX RX Samples per Clock Comparison](assets/tx_rx_spc_comparison.png)
+圖 2. 為什麼 RX 每個 Clock 處理的 Samples 比 TX 少？
+
+在本系統中，TX 與 RX 的 PL Clock Rate 皆為 204.8 MHz，但由於 DAC、ADC 的取樣率設定不同，且分別經過 Interpolation 與 Decimation，因此 TX 與 RX 的基頻取樣率分別為 1638.4 MSPS 與 819.2 MSPS。
+
+根據 Sampling Rate、Clock Rate 與 Samples per Clock（SPC）之間的關係，在維持相同 Clock Rate 的條件下，RX 的基頻取樣率只有 TX 的一半，因此每個 Clock 所需處理的複數取樣點數也由 8 組 I/Q 降低至 4 組 I/Q，使資料寬度由 256 bits 降低至 128 bits，資料吞吐量也減少 50%。
+
+這並不是因為 RX 端的硬體處理能力較差，而是透過適當的降採樣與平行化設計，在保留有用訊號頻寬的前提下，降低後續數位電路的運算負擔，同時維持 TX 與 RX 的 PL Clock Rate 一致，以簡化系統整合與時序控制。
+
 ## 4. TX：為什麼要平行化與內插？
 
 ### 4.1 平行化：為了降低數位電路的工作時脈
